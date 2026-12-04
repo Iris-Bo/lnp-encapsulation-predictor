@@ -43,8 +43,8 @@ TARGET_TYPES = {"ASO", "DNA", "mRNA", "siRNA"}
 @asynccontextmanager
 async def lifespan(app:FastAPI):
     # Load artifacts on startup
-    ml_models["model"] = joblib.load(BASE_DIR/"models"/"random_forest_baseline.pkl")
-    ml_models["feature_names"]=joblib.load(BASE_DIR/"models"/"feature_names.pkl")
+    ml_models["model"] = joblib.load(BASE_DIR/"models"/"random_forest_tuned.pkl")
+    ml_models["feature_names"]=joblib.load(BASE_DIR/"models"/"feature_names_tuned.pkl")
     yield
     # Clean up on shutdown
     ml_models.clear()
