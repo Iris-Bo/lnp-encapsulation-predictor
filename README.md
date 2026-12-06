@@ -10,13 +10,13 @@ Trained on 580 published formulations extracted from the [LNP Atlas](https://lnp
 
 ## 1. The problem
 
-Lipid nanoparticles are the delivery vehicle behind mRNA vaccines and a growing class of siRNA and gene-editing therapeutics. An LNP is built from four lipid classes — an **ionizable lipid** (binds the nucleic acid and drives endosomal escape), a **helper phospholipid**, a **sterol** (usually cholesterol), and a **PEG-lipid** (controls particle size and colloidal stability) — combined at a defined molar ratio.
+Lipid nanoparticles are the delivery vehicle behind mRNA vaccines and a growing class of siRNA and gene-editing therapeutics. An LNP is built from four lipid classes: an **ionizable lipid** (binds the nucleic acid and drives endosomal escape), a **helper phospholipid**, a **sterol** (usually cholesterol), and a **PEG-lipid** (controls particle size and colloidal stability), combined at a defined molar ratio.
 
 **Encapsulation efficiency** is the percentage of nucleic acid cargo actually trapped inside the particles rather than left free in solution. It is one of the first critical quality attributes measured in formulation development: low EE% means wasted drug substance, higher cost of goods, and a formulation that will not pass release testing.
 
-Finding a formulation with high EE% is normally done by screening: each candidate costs materials, instrument time, and an EE% assay (typically RiboGreen). The design space is large — lipid identity, four molar ratios, cargo type — so screening is expensive and slow.
+Finding a formulation with high EE% is normally done by screening: each candidate costs materials, instrument time, and an EE% assay (typically RiboGreen). The design space is large (lipid identity, four molar ratios, cargo type), so screening is expensive and slow.
 
-**The question this project asks:** can published formulation data predict encapsulation efficiency well enough to prioritize which formulations are worth making? And secondarily — which formulation variables actually drive EE%?
+**The question this project asks:** can published formulation data predict encapsulation efficiency well enough to prioritize which formulations are worth making? And secondarily, which formulation variables actually drive EE%?
 
 This is a regression problem on small, messy, heterogeneous literature data. The interesting engineering is as much in the data cleaning and honest evaluation as in the model.
 
@@ -50,7 +50,7 @@ flowchart LR
 
 ## 3. Dataset and cleaning
 
-The LNP Atlas export contains 1092 formulations compiled from the literature. Because the values are transcribed from papers, almost every column needed parsing before it could be modeled — EE% alone arrived as a text column containing entries such as `~85`, `90-95`, `>85`, `82.4 ± 3.3`, and `81.1-83.5 (microfluidic); 61.5 (bulk mixed)`.
+The LNP Atlas export contains 1092 formulations compiled from the literature. Because the values are transcribed from papers, almost every column needed parsing before it could be modeled: EE% alone arrived as a text column containing entries such as `~85`, `90-95`, `>85`, `82.4 ± 3.3`, and `81.1-83.5 (microfluidic); 61.5 (bulk mixed)`.
 
 Every exclusion below is deliberate and documented in [notebooks/01_data_exploration.ipynb](notebooks/01_data_exploration.ipynb) and [notebooks/03_categorical_features.ipynb](notebooks/03_categorical_features.ipynb):
 
@@ -70,7 +70,7 @@ Two cleaning decisions are worth calling out, because they are domain judgements
 - **Molar ratio harmonization.** Ratios were reported in two different component orders (ionizable:helper:sterol:PEG and ionizable:PEG:sterol:helper). Since PEG-lipid is always included at a far lower molar percentage than the helper lipid, the relative magnitude of those two values identifies which convention a record used. 407 records were reordered on that basis, rather than being discarded.
 - **Large particles were kept.** A handful of formulations exceed 300 nm. These were retained: the measurements look valid and consistent with their source publications, and genuinely poor formulations carry real signal for a model that is meant to flag poor formulations.
 
-**Target distribution after cleaning** (n = 580): mean 76.3 %, median 84.0 %, standard deviation 20.4, range 1.0–100.3 %. The distribution is strongly left-skewed — most published formulations work well, which is itself a publication-bias artefact worth keeping in mind.
+**Target distribution after cleaning** (n = 580): mean 76.3 %, median 84.0 %, standard deviation 20.4, range 1.0–100.3 %. The distribution is strongly left-skewed: most published formulations work well, which is itself a publication-bias artefact worth keeping in mind.
 
 ### Feature engineering
 
@@ -144,7 +144,7 @@ These agree with formulation intuition, which is the sanity check that matters m
 Stated plainly, because they determine what the model may and may not be used for.
 
 - **No locked holdout set.** Hyperparameters were tuned with 5-fold CV over the whole dataset, so the reported MAE is unbiased with respect to the fitted trees but slightly optimistic with respect to hyperparameter choice. With 580 rows, reserving a 20 % holdout would have left under 400 rows per training fold. This is a conscious trade-off, and the first thing to change as the dataset grows.
-- **Literature data, not a controlled experiment.** Records come from many labs, instruments, and assay protocols. Publication bias skews EE% high, and process parameters (mixing device, flow rate, buffer, N/P ratio) are not captured at all — the largest single source of remaining error.
+- **Literature data, not a controlled experiment.** Records come from many labs, instruments, and assay protocols. Publication bias skews EE% high, and process parameters (mixing device, flow rate, buffer, N/P ratio) are not captured at all, the largest single source of remaining error.
 - **Interpolation only.** Predictions are meaningful inside the chemical space of the training set. A novel ionizable lipid maps to the `Other` category, which captures nothing about its structure.
 - **Correlated compositional features.** The four molar ratios sum to ~100 %, so they are mutually constrained. Tree ensembles handle this, but individual feature importances should be read as "informative", not "causal".
 - **Dropped records are not missing at random.** Formulations reported under multiple conditions were excluded because no consistent selection rule existed. Those are plausibly the more carefully characterized studies.
@@ -293,7 +293,7 @@ The raw LNP Atlas export is intentionally not committed; `data/processed/` holds
 
 ## 9. Testing and CI
 
-[tests/test_api.py](tests/test_api.py) covers the API contract rather than the model's numbers — the health endpoint, a successful prediction inside the physically valid 0–100 % range, a Pydantic rejection (negative particle size), a missing required field, and an unsupported lipid name returning a custom `400`.
+[tests/test_api.py](tests/test_api.py) covers the API contract rather than the model's numbers: the health endpoint, a successful prediction inside the physically valid 0–100 % range, a Pydantic rejection (negative particle size), a missing required field, and an unsupported lipid name returning a custom `400`.
 
 [.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every push and pull request to `main`: install dependencies on Python 3.12, run the test suite, then build the Docker image. The image build is part of CI because a passing test suite does not prove the container still assembles.
 
