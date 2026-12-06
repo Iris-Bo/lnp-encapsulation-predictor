@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/Iris-Bo/lnp-encapsulation-predictor/actions/workflows/ci.yml/badge.svg)
 
-An end-to-end machine learning system that predicts the **encapsulation efficiency (EE%)** of a lipid nanoparticle (LNP) formulation from its composition and particle size — from raw literature data to a containerized REST API.
+An end-to-end machine learning system that predicts the **encapsulation efficiency (EE%)** of a lipid nanoparticle (LNP) formulation from its composition and particle size, from raw literature data to a containerized REST API.
 
 Trained on 580 published formulations extracted from the [LNP Atlas](https://lnp-atlas.kisti.re.kr/). The deployed model is a tuned Random Forest regressor with a cross-validated mean absolute error of **10.1 percentage points**, compared to **16.0** for a no-model constant baseline.
 
